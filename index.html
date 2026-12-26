@@ -1,0 +1,85 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sweet Bakery Cake Shop</title>
+<style>
+:root{--p:#d1086c;--soft:#ffe3ef;--ink:#2b1030}
+*{box-sizing:border-box}body{margin:0;background:#f8cfe0;font:15px system-ui,sans-serif;color:var(--ink)}
+#w{max-width:430px;margin:auto;background:#fff;min-height:100vh;padding:0 14px 90px}
+header{display:flex;gap:10px;align-items:center;padding:14px 0;font:800 20px Georgia,serif}header span{font-size:36px}header small{display:block;color:var(--p)}
+.ban{background:linear-gradient(100deg,#ffc1da,#ff8fbd);border-radius:14px;padding:22px 16px;font:700 20px Georgia,serif;color:#8a0046}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{border:1px solid #f6d3e3;border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 2px 8px #d1086c14}
+.im{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:44px}
+button,.b{background:var(--p);color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;text-decoration:none;display:inline-block}.big{width:100%;padding:14px;margin:8px 0}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #e8b6cd;border-radius:10px;font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;display:flex;background:#fff;border-top:1px solid #f6d3e3}
+nav button{flex:1;background:none;color:#776;padding:10px 0;font-size:12px}nav .on{color:var(--p)}
+.st{display:flex;gap:12px;padding:12px 0}.dot{width:26px;height:26px;border-radius:50%;background:#ddd;color:#fff;display:grid;place-items:center}.done .dot{background:#14a44d}
+.k{border-radius:14px;padding:14px;text-align:center}.k b{display:block;font-size:24px}
+.ok{width:90px;height:90px;border-radius:50%;background:#14a44d;color:#fff;font-size:50px;display:grid;place-items:center;margin:30px auto}
+header i{margin-left:auto;font-style:normal;cursor:pointer}header small{text-align:center}
+.ban{display:flex;justify-content:space-between;align-items:center}.ban span{font-size:60px}
+.g .c button{float:right}.pm{display:flex;gap:12px;align-items:center}.pm input{width:auto;margin-left:auto;accent-color:var(--p)}
+.tl .st{position:relative}.tl .st:not(:last-child):after{content:"";position:absolute;left:12px;top:38px;bottom:-12px;border-left:2px solid #ccc}.tl .done:after{border-color:#14a44d!important}
+.row{display:flex;gap:10px;align-items:center}.row .im{width:52px;height:52px;font-size:26px;flex:none}.tag{margin-left:auto;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700}
+.sd{border:6px solid #5a2a20;border-radius:24px;background:var(--soft);padding:20px;text-align:center}#q{background:#fff;padding:12px;display:inline-block}
+.cf{font-size:28px;letter-spacing:14px}.ft{display:flex;text-align:center;font-size:11px;background:var(--soft);border-radius:12px;padding:10px 4px;margin-top:14px}.ft div{flex:1}
+</style></head><body><div id="w"><header><span>🎂</span><div><b id="sn"></b><small>Cake Shop</small></div><i id="hb"></i></header><main id="m">Load ho raha hai...</main></div><nav id="n"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ===== YE DO CHEEZ BADLEIN =====
+const API="https://script.google.com/macros/s/AKfycbxja385m6_KhRqkETgqdiTCd8TJSxHwa5SeEmGkUNI4xPsHJV-uWMyffWJ9kyawA7FtYA/exec", UPI="9060180354@ybl";
+const SHOP="Ri Bakery Shop & cake", ADDRESS="Kachchi Dargah, Bankaghat Patna", PHONE="9060180354";
+const $=s=>document.querySelector(s),m=$('#m'),ADMIN=location.hash==='#admin';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cakes=[],orders=[],cart={},tab=ADMIN?'dash':'home',pass=sessionStorage.pass||'',last='';
+const api=async b=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({...b,pass})})).json();if(r.error)throw Error(r.error);return r};
+const mine=()=>JSON.parse(localStorage.ids||'[]');
+const pic=c=>String(c.img).startsWith('data:image/')||String(c.img).startsWith('https://')?`<img class="im" src="${esc(c.img)}" alt="">`:'<div class="im">🎂</div>';
+function nav(){const t=ADMIN?{dash:'🏠<br>Dashboard',ords:'📅<br>Orders',menu:'▦<br>Menu',qr:'🔳<br>QR'}:{home:'🏠<br>Home',pre:'📅<br>Pre-Book',track:'🧾<br>Orders',prof:'👤<br>Profile'};
+ const c=Object.values(cart).reduce((a,b)=>a+b,0);$('#sn').textContent=SHOP;
+ $('#hb').innerHTML=ADMIN?`<span onclick="go('ords')">🔔<sup>${orders.filter(o=>o.status==='Placed').length||''}</sup></span>`:`<span onclick="go('cart')">🛒<sup>${c||''}</sup></span> <span onclick="go('prof')">☰</span>`;
+ $('#n').innerHTML=Object.entries(t).map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
+async function go(t){tab=t;nav();try{if(t==='track'){m.textContent='Load ho raha hai...';orders=mine().length?await api({a:'track',ids:mine()}):[]}show()}catch(e){m.textContent=e.message}}
+const show=()=>({home,pre,cart:pay,track,prof,dash,ords,menu,qr})[tab]();
+const card=c=>`<div class="c">${pic(c)}<b>${esc(c.name)}</b><div>₹${+c.price}</div><small>${c.stock>0?'Stock: '+ +c.stock:'Stock khatam'}</small><br><button onclick="add('${esc(c.id)}')">Add +</button></div>`;
+function home(){m.innerHTML=`<div class="ban"><div>Fresh Cake<br>Fresh Happiness...</div><span>🎂</span></div><h3>Our Cakes</h3><div class="g">${cakes.map(card).join('')}</div>${Object.keys(cart).length?'<button class="big" onclick="go(\'cart\')">🛒 Payment karein</button>':''}<div class="ft">${['🎂<br>Easy Ordering','📅<br>Pre-Booking','🛡️<br>Secure Payment','🛵<br>Fast Delivery','💗<br>Sweet Moments'].map(x=>'<div>'+x+'</div>').join('')}</div><p style="text-align:center;color:var(--p)"><i>Order Today... Enjoy Tomorrow...</i></p>`}
+function add(id){cart[id]=(cart[id]||0)+1;nav();if(tab==='cart')pay();if(tab==='home')home()}
+function less(id){if(--cart[id]<1)delete cart[id];nav();pay()}
+const back=t=>`<h3><span onclick="go('home')">←</span> &nbsp;${t}</h3>`;
+const find=id=>cakes.find(c=>c.id===id)||{};
+function prof(){m.innerHTML=back('Profile')+`<div class="c"><h2>🎂 ${esc(SHOP)}</h2>📍 ${esc(ADDRESS)}<p>📞 <a href="tel:${PHONE}">${PHONE}</a></p><button onclick="go('track')">Mere orders</button></div>`}
+function pre(){m.innerHTML=back('Pre-Book Cake')+`<div id="pv">${pic(cakes[0]||{})}</div><select id="pc" onchange="$('#pv').innerHTML=pic(find(this.value))">${cakes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ₹${+c.price}</option>`).join('')}</select><b>Select Date</b><input id="dd" type="date"><b>Select Time</b><input id="tm" type="time"><b>Add Message (Optional)</b><input id="ms" maxlength="60" placeholder="Happy Birthday..."><button class="big" onclick="book()">Book Now</button>`}
+let pb=null;
+function book(){const when=$('#dd').value+'T'+$('#tm').value;if(!(new Date(when)>new Date()))return alert('Aage ki date aur time chunein');pb={when,msg:$('#ms').value};cart={[$('#pc').value]:1};go('cart')}
+function pay(){const l=Object.entries(cart).map(([id,qty])=>({...find(id),id,qty}));if(!l.length){pb=null;m.innerHTML=back('Payment')+'Cart khali hai.';return}
+ const F=['nm','ph','ad'],keep=F.map(i=>$('#'+i)?.value||''),sel=document.querySelector('[name=py]:checked')?.value||'UPI';
+ m.innerHTML=back('Payment')+`<div style="text-align:center"><h1>₹${l.reduce((a,i)=>a+i.price*i.qty,0)}</h1>Pay for Your Order</div>${l.map(i=>`<div class="c row">${pic(i)}<div>${esc(i.name)} × ${i.qty}</div><span class="tag"><button onclick="less('${esc(i.id)}')">−</button> <button onclick="add('${esc(i.id)}')">+</button></span></div>`).join('')}
+ <input id="nm" placeholder="Aapka naam"><input id="ph" type="tel" placeholder="Mobile (10 ank)"><input id="ad" placeholder="Delivery address">${[['UPI','📱 UPI (Google Pay / PhonePe)'],['Card','💳 Card Payment (delivery par)'],['Paytm','👛 Wallet (Paytm)'],['Cash','💵 Cash on Delivery']].map(([v,t])=>`<label class="c pm">${t}<input type="radio" name="py" value="${v}" ${v===sel?'checked':''}></label>`).join('')}<button class="big" id="ob" onclick="place()">🔒 Pay Now</button><p style="text-align:center">🛡️ Secure & Safe Payment</p>`;
+ F.forEach((i,n)=>$('#'+i).value=keep[n])}
+const upiLink=o=>`upi://pay?pa=${UPI}&pn=${encodeURIComponent(SHOP)}&am=${+o.total}&tn=${o.id}&cu=INR`;
+async function place(){const b=$('#ob');b.disabled=true;try{const how=document.querySelector('[name=py]:checked').value;
+ const r=await api({a:'order',name:$('#nm').value.trim(),phone:$('#ph').value.trim(),address:$('#ad').value,pay:how,type:pb?'pre':'now',...pb,items:Object.entries(cart).map(([id,qty])=>({id,qty}))});
+ localStorage.ids=JSON.stringify([r.id,...mine()].slice(0,10));const was=pb;cart={};pb=null;tab='done';nav();cakes=await api({a:'menu'}).catch(()=>cakes);
+ m.innerHTML=`<div style="text-align:center"><div class="cf">🎊✨🎉</div><div class="ok">✓</div><h2>Order Placed Successfully!</h2>Your Order No. is<h2>#${r.id}</h2><p class="c">${was?'Pre-order<br><b>'+esc(was.when.replace('T',' '))+'</b>':'Estimated Time<br><b>30 – 40 Minutes</b>'}</p><button class="big" onclick="go('track')">Track Order</button><div style="font-size:80px">🎂</div><h3>Thank You!<br>Visit Again...</h3></div>`
+ }catch(e){alert(e.message);b.disabled=false}}
+const S=['Placed','Preparing','Packed','Out for Delivery','Delivered'];
+const tm=t=>t?new Date(t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
+function line(o){if(o.status==='Cancelled')return '<h3>Order cancel ho gaya</h3>';const n=S.indexOf(o.status),L=o.log||{};
+ return '<div class="tl">'+[['Order Placed',true,o.time,'✓'],['Payment Successful',o.paid==='Yes',L.Paid,'✓'],['Preparing Your Cake',n>=1,L.Preparing,'✓'],['Out for Delivery',n>=3,L['Out for Delivery'],'🛵'],['Delivered',n>=4,L.Delivered,'🏠']].map(([t,d,at,ic])=>`<div class="st ${d?'done':''}"><div class="dot">${ic}</div><div><b>${t}</b><br><small>${d?tm(at):'( Soon )'}</small></div></div>`).join('')+'</div>'}
+const info=o=>`<b>#${esc(o.id)}</b><br>${o.items.map(i=>esc(i.name)+' × '+ +i.qty).join(', ')}<br>₹${+o.total} | ${esc(o.pay)} | Paid: ${esc(o.paid)}${o.type==='pre'?'<br>Pre-order: '+esc(String(o.when).replace('T',' '))+' '+esc(o.msg):''}`;
+function track(){m.innerHTML=back('Track Order')+([...orders].reverse().map(o=>`<div class="c">${info(o)}${line(o)}${['UPI','Paytm'].includes(o.pay)&&o.paid!=='Yes'&&o.status!=='Cancelled'?`<a class="b" href="${upiLink(o)}">UPI se ₹${+o.total} pay karein</a>`:''}</div>`).join('')||'Koi order nahi.')}
+const col={Placed:'#ffe3ef',Preparing:'#ffc233',Packed:'#a8ecbc',Delivered:'#b5e0ff','Out for Delivery':'#e5d4ff',Cancelled:'#ddd'};
+const rowH=o=>`<div class="c row" onclick="manage('${esc(o.id)}')">${pic(find(o.items[0].id))}<div><b>#${esc(o.id)}</b><br><small>₹${+o.total} • ${tm(o.time)}</small></div><span class="tag" style="background:${col[o.status]}">${esc(o.status)}</span></div>`;
+function dash(){const d=new Date().toDateString(),live=orders.filter(o=>o.status!=='Cancelled'),k=(i,n,v,c)=>`<div class="k" style="background:${c}">${i}<br>${n}<b>${v}</b></div>`;
+ m.innerHTML=`<div class="g">${k('🛒','Today Orders',live.filter(o=>new Date(o.time).toDateString()===d).length,'#ffe3ef')}${k('₹','Total Revenue',"₹"+live.filter(o=>o.paid==='Yes').reduce((a,o)=>a+ +o.total,0).toLocaleString('en-IN'),'#e0f7e6')}${k('📅','Pre-Bookings',live.filter(o=>o.type==='pre'&&o.status!=='Delivered').length,'#e2ecff')}${k('👥','Total Customers',new Set(orders.map(o=>o.phone)).size,'#ffeeda')}</div><h3>Recent Orders <small style="float:right;color:var(--p)" onclick="go('ords')">View All ›</small></h3>${orders.slice(0,5).map(rowH).join('')}`}
+function ords(){m.innerHTML='<h3>Orders</h3>'+orders.map(rowH).join('')}
+function manage(id){tab='one';const o=orders.find(x=>x.id===id),n=S.indexOf(o.status);m.innerHTML=`<h3>Order #${esc(id)} <span style="float:right" onclick="go('ords')">✕</span></h3><div class="c">👤 Customer<br><b>${esc(o.name)}</b><br><a href="tel:${esc(o.phone)}">+91 ${esc(o.phone)}</a><br>${esc(o.address)}</div>${o.items.map(i=>`<div class="c row">${pic(find(i.id))}<div>${esc(i.name)}<br>₹${+i.price} × ${+i.qty}</div><span class="tag">₹${i.price*i.qty}</span></div>`).join('')}${o.type==='pre'?`<div class="c">📅 ${esc(String(o.when).replace('T',' '))}<br>${esc(o.msg)}</div>`:''}<div class="c">Payment Status (${esc(o.pay)})<br><b>${o.paid==='Yes'?'✅ Paid':'⏳ Baaki'}</b> ${o.paid==='Yes'?'':`<button onclick="upd({id:'${esc(id)}',paid:'Yes'})">Paid mark karein</button>`}</div><b>Order Status</b><div class="tl">${['Placed','Preparing','Out for Delivery','Delivered'].map(s=>`<div class="st ${n>=S.indexOf(s)?'done':''}"><div class="dot">✓</div>${s}</div>`).join('')}</div><select id="ss">${[...S,'Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select><button class="big" onclick="upd({id:'${esc(id)}',status:$('#ss').value})">Update Status</button>`}
+async function upd(b,a='update'){try{await api({a,...b});await load();go(a==='cake'?'menu':'ords')}catch(e){alert(e.message)}}
+function menu(){m.innerHTML=`<div class="c"><h3>Naya cake</h3><input id="cn" placeholder="Naam"><input id="cp" type="number" placeholder="Price"><input id="cs" type="number" placeholder="Stock"><input id="cf" type="file" accept="image/*"><button class="big" onclick="save()">Cake jodein</button></div>`+cakes.map((c,i)=>`<div class="c"><b>${esc(c.name)}</b><br>Price<input id="p${i}" type="number" value="${+c.price}">Stock<input id="s${i}" type="number" value="${+c.stock}"><button onclick="upd({id:cakes[${i}].id,price:$('#p${i}').value,stock:$('#s${i}').value},'cake')">Save</button> <button onclick="confirm('Hatayein?')&&upd({id:cakes[${i}].id,del:1},'cake')">Hatayein</button></div>`).join('')}
+async function save(){const name=$('#cn').value.trim(),price=+$('#cp').value,f=$('#cf').files[0];if(!name||!(price>0)||!f)return alert('Naam, price aur photo daalein');
+ const bm=await createImageBitmap(f),c=document.createElement('canvas'),k=Math.min(1,320/Math.max(bm.width,bm.height));c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ upd({name,price,stock:+$('#cs').value,img:c.toDataURL('image/jpeg',.6)},'cake')}
+function qr(){const u=location.href.split('#')[0];m.innerHTML=`<div class="sd"><div style="font-size:60px">🎂</div><h2>${esc(SHOP)}<br>Cake Shop</h2><p class="b">Scan & Order</p><br><div id="q"></div><h3>Order • Pay • Enjoy</h3></div><button class="big" onclick="print()">Print</button>`;new QRCode($('#q'),{text:u,width:220,height:220})}
+async function load(){if(ADMIN){const r=await api({a:'admin'});cakes=r.cakes;orders=r.orders}else cakes=await api({a:'menu'})}
+async function start(){try{await load();go(tab);if(ADMIN)setInterval(async()=>{if(['dash','ords'].includes(tab)){await load().catch(()=>{});if(['dash','ords'].includes(tab))show()}},20000)}
+ catch(e){if(ADMIN){m.innerHTML=`<h3>Owner login</h3><p>${pass?esc(e.message):''}</p><input id="pw" type="password" placeholder="Password"><button class="big" onclick="pass=sessionStorage.pass=$('#pw').value;start()">Login</button>`}else m.textContent='App load nahi hua: '+e.message}}
+addEventListener('hashchange',()=>location.reload());start();
+</script></body></html>
